@@ -14,8 +14,22 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Existing `data/vendortrust.db` files are upgraded automatically on start (new columns and one new
-table are added; nothing is deleted). Back up `data/` first anyway.
+## Run (macOS / Linux)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q
+streamlit run app.py
+```
+
+## Data and sessions
+
+Every browser session (new tab or page refresh) starts with its own empty database and uploads
+folder under `data/sessions/`, so viewers never see each other's data. All saved data is deleted
+when the app starts, and sessions idle for more than 6 hours are removed. This is a demo setup;
+do not use it for records you need to keep.
 
 ## Outcomes
 
@@ -64,6 +78,7 @@ share one save path (`services/submission.py:save_submission`).
 app.py                     Streamlit UI only
 core/engine.py             extraction, validators, rules, recommendation
 core/privacy.py            masking for tables, notes and the audit trail
+database/connection.py     SQLite connection, schema upgrades, per-session database path
 modules/adaptive_requests  vendor message + internal task generation
 services/submission.py     save, resolve, approve/reject, send message (no Streamlit; tested)
 services/bulk.py           Excel parsing, ZIP safety, bulk case processing
@@ -76,3 +91,4 @@ External PAN / GST / bank verification is not connected. OCR is not enabled, so 
 cannot be approved (the account number must be read from a document). The risk score is a heuristic,
 not a fraud probability. Reviewer names are self-entered, not authenticated, so the two-person rule is
 a process control, not a security control.
+
